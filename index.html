@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Run auf den Amtsleiterposten des Herrn Bürk - Blankenhagen Spieleentwicklung</title>
+  <style>
+    :root {
+      --cell-size: min(55px, calc((100vw - 34px) / 11));
+      --board-size: 11;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #2c3e50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 16px 10px 30px 10px;
+      transition: background-color 0.5s ease;
+      color: #ecf0f1;
+      touch-action: manipulation;
+    }
+    .main-header {
+      text-align: center;
+      margin-bottom: 5px;
+      font-size: clamp(22px, 5vw, 36px);
+      font-weight: 800;
+      color: #f1c40f;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      line-height: 1.2;
+    }
+    .main-header .highlight {
+      color: #e67e22;
+      text-transform: uppercase;
+    }
+    .brand-subtitle {
+      text-align: center;
+      font-size: clamp(13px, 3.2vw, 16px);
+      color: #bdc3c7;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .brand-subtitle .brand-name {
+      color: #3498db;
+    }
+    .game-tagline {
+      margin-bottom: 20px;
+      font-style: italic;
+      color: #95a5a6;
+      text-align: center;
+      font-size: clamp(12px, 3vw, 14px);
+    }
+    #setup-screen {
+      background-color: #34495e;
+      padding: clamp(18px, 4vw, 30px);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      max-width: 600px;
+      width: 100%;
+      margin-top: 5px;
+      border: 1px solid #4e6d8c;
+    }
+    .setup-section {
+      margin-bottom: 22px;
+    }
+    .setup-section h3 {
+      margin: 0 0 10px 0;
+      font-size: clamp(15px, 3.8vw, 18px);
+      color: #f1c40f;
+      border-bottom: 2px solid #2c3e50;
+      padding-bottom: 5px;
+    }
+    .color-selector,
+    .difficulty-selector,
+    .opponent-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .color-btn,
+    .opponent-btn {
+      padding: 12px 10px;
+      border: 2px solid #7f8c8d;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: clamp(13px, 3.4vw, 15px);
+      transition: all 0.2s;
+      flex: 1 1 calc(25% - 10px);
+      min-width: 110px;
+      text-align: center;
+      user-select: none;
+    }
+    .color-btn.green { background-color: #27ae60; color: white; }
+    .color-btn.black { background-color: #1a252f; color: white; }
+    .color-btn.red { background-color: #c0392b; color: white; }
+    .color-btn.blue { background-color: #2980b9; color: white; }
+    .color-btn.selected,
+    .opponent-btn.selected {
+      border-color: #f1c40f;
+      transform: scale(1.03);
+      box-shadow: 0 0 12px rgba(241, 196, 15, 0.6);
+    }
+    .opponent-btn {
+      background-color: #2c3e50;
+      color: #ecf0f1;
+      border-color: #4e6d8c;
+      flex: 1 1 calc(33.33% - 10px);
+    }
+    .opponent-btn.selected {
+      background-color: #1a252f;
+      color: white;
+      border-color: #f1c40f;
+    }
+    .diff-btn {
+      padding: 11px 12px;
+      border: 2px solid #4e6d8c;
+      background-color: #2c3e50;
+      color: #ecf0f1;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: clamp(13px, 3.4vw, 15px);
+      flex: 1;
+      text-align: center;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .diff-btn.selected {
+      background-color: #1a252f;
+      color: white;
+      border-color: #f1c40f;
+      transform: scale(1.03);
+    }
+    .rules-box {
+      background-color: #2c3e50;
+      border-left: 4px solid #3498db;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #ecf0f1;
+      border-radius: 0 8px 8px 0;
+    }
+    .dedication-box {
+      background-color: #3d3522;
+      border-left: 4px solid #f1c40f;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f1c40f;
+      border-radius: 0 8px 8px 0;
+      margin-top: 12px;
+      font-style: italic;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .start-btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background-color: #f1c40f;
+      color: #2c3e50;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 18px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .start-btn:hover { background-color: #f39c12; }
+    .start-btn:active { transform: scale(0.98); }
+
+    /* GAME SCREEN: Desktop nebeneinander, Mobil untereinander */
+    #game-screen {
+      display: none;
+      gap: 24px;
+      max-width: 1020px;
+      width: 100%;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .game-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(var(--board-size), var(--cell-size));
+      grid-template-rows: repeat(var(--board-size), var(--cell-size));
+      gap: 0;
+      background-color: #1a252f;
+      padding: 6px;
+      border-radius: 10px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.8);
+      border: 3px solid #7f8c8d;
+    }
+    .cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      transition: filter 0.15s;
+      user-select: none;
+    }
+    .cell:hover {
+      filter: brightness(0.94);
+    }
+    .cell.dark-tile {
+      background-color: #7b8a97;
+    }
+    .cell.light-tile {
+      background-color: #d2dce6;
+    }
+    .cell.target-office {
+      background: linear-gradient(145deg, #c0392b, #922b21) !important;
+      border: 2px solid #f1c40f;
+      box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,0.4),
+        0 0 18px rgba(241,196,15,0.9);
+      position: relative;
+      z-index: 3;
+      animation: officeGlow 1.8s ease-in-out infinite alternate;
+    }
+    .cell.target-office::before {
+      content: "🏢";
+      font-size: calc(var(--cell-size) * 0.44);
+      position: absolute;
+      top: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .cell.target-office::after {
+      content: "AL BÜRK";
+      font-size: calc(var(--cell-size) * 0.21);
+      font-weight: 900;
+      color: #ffffff;
+      position: absolute;
+      top: 66%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      text-align: center;
+      text-shadow: 0 1px 3px #000;
+      letter-spacing: 0.3px;
+      pointer-events: none;
+    }
+    @keyframes officeGlow {
+      from { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.4), 0 0 10px rgba(241,196,15,0.5); }
+      to   { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.7), 0 0 22px rgba(241,196,15,1); }
+    }
+    .piece {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 2px 3px rgba(255,255,255,0.4);
+      font-size: calc(var(--cell-size) * 0.28);
+      font-weight: bold;
+      position: relative;
+      transition: transform 0.15s;
+      z-index: 2;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    .piece.boss {
+      width: 88%;
+      height: 88%;
+      font-size: calc(var(--cell-size) * 0.46);
+      border: 2px solid #f1c40f;
+      box-shadow:
+        0 0 0 2px rgba(255,255,255,0.8),
+        0 0 14px #f1c40f,
+        0 5px 10px rgba(0,0,0,0.5);
+      transform: scale(1.04);
+      z-index: 4;
+    }
+    .piece.boss::after {
+      content: "CHEF";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f1c40f;
+      color: #2c3e50;
+      font-size: max(6px, calc(var(--cell-size) * 0.14));
+      line-height: 1.2;
+      font-weight: 900;
+      padding: 0 3px;
+      border-radius: 3px;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    .piece.player-green { background-color: #27ae60; color: white; }
+    .piece.player-black { background-color: #1a252f; color: white; }
+    .piece.player-red { background-color: #c0392b; color: white; }
+    .piece.player-blue { background-color: #2980b9; color: white; }
+
+    .cell.selected { background-color: #f39c12 !important; filter: brightness(1.08); }
+    .cell.valid-move {
+      background-color: #1abc9c !important;
+      box-shadow: inset 0 0 8px #16a085;
+    }
+    .cell.valid-move::after {
+      content: "";
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.75);
+      pointer-events: none;
+    }
+    .cell.valid-capture {
+      background-color: #e74c3c !important;
+      box-shadow: inset 0 0 10px #922b21;
+    }
+
+    .collapsible-rules {
+      width: 100%;
+      max-width: calc(var(--cell-size) * 11 + 18px);
+      background-color: #34495e;
+      border-radius: 8px;
+      border: 1px solid #4e6d8c;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .collapsible-rules summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: #f1c40f;
+      user-select: none;
+    }
+    .collapsible-rules p {
+      margin: 8px 0 2px 0;
+      line-height: 1.45;
+      color: #ecf0f1;
+    }
+
+    .sidebar {
+      background-color: #34495e;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      width: 320px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid #4e6d8c;
+    }
+    .info-card {
+      border-left: 4px solid #3498db;
+      background-color: #2c3e50;
+      padding: 10px;
+      border-radius: 0 4px 4px 0;
+    }
+    .info-card h3 {
+      margin: 0 0 4px 0;
+      font-size: 12px;
+      color: #95a5a6;
+      text-transform: uppercase;
+    }
+    .info-card p {
+      margin: 0;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ecf0f1;
+    }
+    .turn-indicator {
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      padding: 10px;
+      border-radius: 6px;
+      color: white;
+      transition: background-color 0.3s;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+    .turn-green { background-color: #27ae60; }
+    .turn-black { background-color: #1a252f; }
+    .turn-red { background-color: #c0392b; }
+    .turn-blue { background-color: #2980b9; }
+    .highscore-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .highscore-table th,
+    .highscore-table td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid #4e6d8c;
+    }
+    .highscore-table th {
+      background-color: #1a252f;
+      color: #f1c40f;
+    }
+    .reset-btn {
+      background-color: #c0392b;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    .reset-btn:hover { background-color: #922b21; }
+
+    #win-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: white;
+      text-align: center;
+      padding: 15px;
+    }
+    #win-box {
+      background: linear-gradient(135deg, #2c3e50, #1a252f);
+      padding: 30px 24px;
+      border-radius: 16px;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+      max-width: 480px;
+      width: 100%;
+      border: 3px solid #f1c40f;
+      transform: scale(0.8);
+      transition: transform 0.3s ease-out;
+      z-index: 1002;
+      position: relative;
+    }
+    #win-overlay.active {
+      display: flex;
+    }
+    #win-overlay.active #win-box {
+      transform: scale(1);
+    }
+    #confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1001;
+    }
+    .game-lost-body {
+      background-color: #5c1d1d !important;
+    }
+
+    .footer-legal {
+      margin-top: 28px;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      color: #95a5a6;
+      border-top: 1px solid #4e6d8c;
+      padding-top: 12px;
+      line-height: 1.5;
+    }
+    .footer-legal summary {
+      cursor: pointer;
+      color: #bdc3c7;
+      font-weight: 600;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        width: 100%;
+        max-width: calc(var(--cell-size) * 11 + 18px);
+      }
+      .stats-grid-mobile {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-header">
+    <span class="highlight">Run</span> auf den Amtsleiterposten des Herrn Bürk
+  </div>
+  <div class="brand-subtitle">
+    Ein taktisches Brettspiel von <span class="brand-name">Blankenhagen Spieleentwicklung</span>
+  </div>
+  <div class="game-tagline" id="subtitle">
+    Mitarbeiter + Chef im Eck | Wer erreicht zuerst das Büro?
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen">
+    <div class="setup-section">
+      <h3>1. Wähle deine Farbe</h3>
+      <div class="color-selector">
+        <div class="color-btn green selected" onclick="selectColor('green')">GRÜN</div>
+        <div class="color-btn black" onclick="selectColor('black')">SCHWARZ</div>
+        <div class="color-btn red" onclick="selectColor('red')">ROT</div>
+        <div class="color-btn blue" onclick="selectColor('blue')">BLAU</div>
+      </div>
+    </div>
+    <div class="setup-section">
+      <h3>2. Wie viele KI-Gegner sollen antreten?</h3>
+      <div class="opponent-selector">
+        <div class="opponent-btn" onclick="selectOpponents(event, 1)">1 Gegner (Duell)</div>
+        <div class="opponent-btn" onclick="selectOpponents(event, 2)">2 Gegner</div>
+        <div class="opponent-btn selected" onclick="selectOpponents(event, 3)">3 Gegner (Voll)</div>
+      </div>
+    </div>
+    <div class="setup-section">
+      <h3>3. Wähle die Spielstärke der KI</h3>
+      <div class="difficulty-selector">
+        <div class="diff-btn" onclick="selectDifficulty(event, 'easy')">Leicht</div>
+        <div class="diff-btn selected" onclick="selectDifficulty(event, 'medium')">Mittel</div>
+        <div class="diff-btn" onclick="selectDifficulty(event, 'hard')">Schwer</div>
+      </div>
+    </div>
+    <div class="setup-section">
+      <h3>4. Das Regelwerk auf dem Flur</h3>
+      <div class="rules-box">
+        <strong>• Bewegung:</strong> Figuren ziehen immer genau 1 Feld weit geradeaus (horizontal oder vertikal).<br>
+        <strong>• Schlagen:</strong> Gegnerische Bewerber können <u>ausschließlich diagonal</u> geschlagen werden.<br>
+        <strong>• Hauptbewerber (💼):</strong> Wird dein Chef geschlagen, bist du sofort komplett ausgeschieden! Ist nur noch ein Chef übrig, hat dieser sofort gewonnen.
+      </div>
+      <div class="dedication-box">
+        Ein exklusives Abschiedsgeschenk für Herrn Bürk – mit den besten Wünschen für den Ruhestand gestaltet von
+        <em>Blankenhagen Spieleentwicklung</em>.
+      </div>
+    </div>
+    <button class="start-btn" onclick="startGame()">Bewerbungsverfahren starten</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="container">
+    <div class="game-panel">
+      <div id="board"></div>
+      <details class="collapsible-rules">
+        <summary>Spielregeln ein-/ausklappen</summary>
+        <p>
+          <strong>Ziehen:</strong> 1 Feld waagerecht oder senkrecht (grün markiert).<br>
+          <strong>Schlagen:</strong> Nur 1 Feld diagonal (rot markiert).<br>
+          <strong>Sieg:</strong> Erreiche mit deinem Chef (💼) das Büro <strong>AL BÜRK</strong> in der Mitte – oder schalte alle gegnerischen Chefs aus.
+        </p>
+      </details>
+    </div>
+
+    <div class="sidebar">
+      <div id="turnDisplay" class="turn-indicator turn-green">Spieler GRÜN ist am Zug</div>
+
+      <div class="stats-grid-mobile">
+        <div class="info-card">
+          <h3>Aktueller Timer</h3>
+          <p id="gameTimer">00:00</p>
+        </div>
+        <div class="info-card" style="border-left-color: #f1c40f;">
+          <h3>Bewerber-Rating</h3>
+          <p id="liveScore">10.000 pts</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Deine Statistik</h3>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-top: 5px;">
+          <div>Deine Züge: <span id="moveCounter" style="font-weight: bold;">0</span></div>
+          <div>Deine Verluste: <span id="lossCounter" style="font-weight: bold;">0</span></div>
+        </div>
+        <small style="font-size: 10px; color: #95a5a6; display: block; margin-top: 5px;">
+          Start: 10k. Abzug pro Sekunde (-5), pro Zug (-50), pro Verlust (-1.000).
+        </small>
+      </div>
+
+      <div class="info-card" style="border-left-color: #9b59b6;">
+        <h3>Beste Bewerbungs-Versuche</h3>
+        <table class="highscore-table">
+          <thead>
+            <tr>
+              <th>Rang</th>
+              <th>Farbe</th>
+              <th>Score</th>
+              <th>Zeit</th>
+              <th>Züge</th>
+            </tr>
+          </thead>
+          <tbody id="highscoreBody">
+            <tr><td colspan="5" style="text-align: center; color: #95a5a6;">Noch keine Einträge</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button class="reset-btn" onclick="resetToSetup()">Spiel abbrechen</button>
+    </div>
+  </div>
+
+  <!-- WIN SCREEN OVERLAY -->
+  <div id="win-overlay">
+    <canvas id="confetti-canvas"></canvas>
+    <div id="win-box">
+      <h1 id="win-title" style="margin-top: 0; color: #f1c40f; font-size: clamp(26px, 6vw, 36px); text-shadow: 0 0 10px rgba(241, 196, 15, 0.5);">🏆 SIEG! 🏆</h1>
+      <p id="win-message" style="font-size: 16px; line-height: 1.6; margin: 16px 0;"></p>
+      <div style="background-color: rgba(255,255,255,0.08); padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: left; border: 1px dashed rgba(255,255,255,0.2);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span>Bewerber-Rating:</span> <strong id="stat-score" style="color: #f1c40f; font-size: 18px;">-</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span>Benötigte Zeit:</span> <strong id="stat-time">-</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span>Züge gespielt:</span> <strong id="stat-moves">-</strong>
+        </div>
+      </div>
+      <button class="start-btn" onclick="closeWinOverlay()" style="background-color: #f1c40f; color: #2c3e50; border: none;">Zurück zum Hauptmenü</button>
+    </div>
+  </div>
+
+  <!-- IMPRESSUM & DATENSCHUTZ -->
+  <footer class="footer-legal">
+    <details>
+      <summary>Impressum & Datenschutz</summary>
+      <div style="margin-top: 8px;">
+        <strong>Angaben gemäß § 5 DDG:</strong><br>
+        Blankenhagen Spieleentwicklung – Jörg Blankenhagen<br>
+        Kanalstraße 31, 73614 Schorndorf<br>
+        E-Mail: spieleentwicklung@freenet.de<br><br>
+        <strong>Datenschutzhinweis:</strong> Diese Web-App läuft vollständig lokal in Ihrem Browser. Es werden keinerlei personenbezogene Daten erhoben, übertragen oder auf externen Servern gespeichert.
+      </div>
+    </details>
+  </footer>
+
+  <script>
+    const BOARD_SIZE = 11;
+    const TARGET = { r: 5, c: 5 };
+    const ALL_PLAYERS = ['green', 'black', 'red', 'blue'];
+    const GERMAN_NAMES = { green: 'GRÜN', black: 'SCHWARZ', red: 'ROT', blue: 'BLAU' };
+
+    let humanPlayer = 'green';
+    let aiDifficulty = 'medium';
+    let opponentCount = 3;
+    let activeMatchPlayers = [];
+    let currentPlayerIndex = 0;
+    let boardState = {};
+    let selectedCell = null;
+    let validMoves = [];
+    let validCaptures = [];
+
+    let startTime = null;
+    let timerInterval = null;
+    let playerMovesCount = 0;
+    let losses = { green: 0, black: 0, red: 0, blue: 0 };
+    let gameActive = false;
+
+    let confettiActive = false;
+    let confettiCanvas = null;
+    let confettiCtx = null;
+    let confettiParticles = [];
+
+    function selectColor(color) {
+      document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('selected'));
+      document.querySelector(`.color-btn.${color}`).classList.add('selected');
+      humanPlayer = color;
+    }
+
+    function selectOpponents(e, count) {
+      document.querySelectorAll('.opponent-btn').forEach(btn => btn.classList.remove('selected'));
+      e.currentTarget.classList.add('selected');
+      opponentCount = count;
+    }
+
+    function selectDifficulty(e, diff) {
+      document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('selected'));
+      e.currentTarget.classList.add('selected');
+      aiDifficulty = diff;
+    }
+
+    function resetToSetup() {
+      gameActive = false;
+      clearInterval(timerInterval);
+      stopConfetti();
+      document.body.classList.remove('game-lost-body');
+      document.getElementById('setup-screen').style.display = 'block';
+      document.getElementById('game-screen').style.display = 'none';
+      document.getElementById('win-overlay').classList.remove('active');
+    }
+
+    function startGame() {
+      document.body.classList.remove('game-lost-body');
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'flex';
+
+      activeMatchPlayers = [humanPlayer];
+      const remainingPool = ALL_PLAYERS.filter(p => p !== humanPlayer);
+      for (let i = 0; i < opponentCount; i++) {
+        activeMatchPlayers.push(remainingPool[i]);
+      }
+      activeMatchPlayers.sort((a, b) => ALL_PLAYERS.indexOf(a) - ALL_PLAYERS.indexOf(b));
+
+      currentPlayerIndex = 0;
+      initializeBoard();
+    }
+
+    function initializeBoard() {
+      boardState = {};
+      selectedCell = null;
+      validMoves = [];
+      validCaptures = [];
+      playerMovesCount = 0;
+      gameActive = true;
+      losses = { green: 0, black: 0, red: 0, blue: 0 };
+      document.getElementById('moveCounter').textContent = '0';
+      document.getElementById('lossCounter').textContent = '0';
+      document.getElementById('gameTimer').textContent = '00:00';
+      document.getElementById('liveScore').textContent = '10.000 pts';
+
+      if (activeMatchPlayers.includes('green')) setupCorner(10, 0, 'green', -1, 1);
+      if (activeMatchPlayers.includes('black')) setupCorner(0, 0, 'black', 1, 1);
+      if (activeMatchPlayers.includes('red')) setupCorner(0, 10, 'red', 1, -1);
+      if (activeMatchPlayers.includes('blue')) setupCorner(10, 10, 'blue', -1, -1);
+
+      startTimer();
+      renderBoard();
+      updateTurnIndicator();
+      checkAITurn();
+    }
+
+    function setupCorner(kingRow, kingCol, player, rDir, cDir) {
+      boardState[`${kingRow},${kingCol}`] = { player, type: 'boss' };
+      const soldierOffsets = [
+        { r: 0, c: 1 }, { r: 0, c: 2 },
+        { r: 1, c: 0 }, { r: 1, c: 1 },
+        { r: 2, c: 0 }
+      ];
+      soldierOffsets.forEach(offset => {
+        const r = kingRow + (offset.r * rDir);
+        const c = kingCol + (offset.c * cDir);
+        boardState[`${r},${c}`] = { player, type: 'soldier' };
+      });
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      startTime = Date.now();
+      timerInterval = setInterval(updateStats, 200);
+    }
+
+    function updateStats() {
+      if (!gameActive) return;
+      const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+      const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(elapsedSeconds % 60).padStart(2, '0');
+      document.getElementById('gameTimer').textContent = `${mins}:${secs}`;
+
+      const activeLosses = losses[humanPlayer];
+      const currentScore = Math.max(0, 10000 - (elapsedSeconds * 5) - (playerMovesCount * 50) - (activeLosses * 1000));
+      document.getElementById('liveScore').textContent = `${currentScore.toLocaleString()} pts`;
+      document.getElementById('lossCounter').textContent = activeLosses;
+    }
+
+    function initBoardElement() {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const cell = document.createElement('div');
+          const isDark = (r + c) % 2 === 1;
+          cell.className = `cell ${isDark ? 'dark-tile' : 'light-tile'}`;
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+          boardEl.appendChild(cell);
+        }
+      }
+
+      boardEl.addEventListener('click', (e) => {
+        const cell = e.target.closest('.cell');
+        if (!cell || !gameActive) return;
+        const r = Number(cell.dataset.row);
+        const c = Number(cell.dataset.col);
+        handleCellClick(r, c);
+      });
+    }
+
+    function renderBoard() {
+      const cells = document.querySelectorAll('#board .cell');
+      cells.forEach(cell => {
+        const r = Number(cell.dataset.row);
+        const c = Number(cell.dataset.col);
+        const key = `${r},${c}`;
+        const isDark = (r + c) % 2 === 1;
+
+        cell.className = `cell ${isDark ? 'dark-tile' : 'light-tile'}`;
+
+        if (r === TARGET.r && c === TARGET.c) {
+          cell.classList.add('target-office');
+        }
+        if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+          cell.classList.add('selected');
+        }
+        if (validMoves.some(m => m.r === r && m.c === c)) {
+          cell.classList.add('valid-move');
+        }
+        if (validCaptures.some(m => m.r === r && m.c === c)) {
+          cell.classList.add('valid-capture');
+        }
+
+        cell.innerHTML = '';
+        if (boardState[key]) {
+          const pieceData = boardState[key];
+          const piece = document.createElement('div');
+          piece.className = `piece player-${pieceData.player} ${pieceData.type}`;
+          piece.textContent = pieceData.type === 'boss' ? '💼' : 'S';
+          cell.appendChild(piece);
+        }
+      });
+    }
+
+    function handleCellClick(r, c) {
+      const activePlayer = activeMatchPlayers[currentPlayerIndex];
+      if (activePlayer !== humanPlayer) return;
+
+      const key = `${r},${c}`;
+      const clickedPiece = boardState[key];
+
+      if (clickedPiece && clickedPiece.player === humanPlayer) {
+        selectedCell = { r, c };
+        calculateMoves(r, c, clickedPiece);
+        renderBoard();
+        return;
+      }
+
+      const isMove = validMoves.some(m => m.r === r && m.c === c);
+      const isCapture = validCaptures.some(m => m.r === r && m.c === c);
+
+      if (selectedCell && (isMove || isCapture)) {
+        executeMove(selectedCell.r, selectedCell.c, r, c, isCapture);
+      } else {
+        selectedCell = null;
+        validMoves = [];
+        validCaptures = [];
+        renderBoard();
+      }
+    }
+
+    function calculateMoves(r, c, piece) {
+      validMoves = [];
+      validCaptures = [];
+
+      const orthoDirs = [
+        { r: -1, c: 0 }, { r: 1, c: 0 },
+        { r: 0, c: -1 }, { r: 0, c: 1 }
+      ];
+      orthoDirs.forEach(d => {
+        const nr = r + d.r;
+        const nc = c + d.c;
+        if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+          const targetKey = `${nr},${nc}`;
+          if (!boardState[targetKey]) {
+            validMoves.push({ r: nr, c: nc });
+          }
+        }
+      });
+
+      const diagDirs = [
+        { r: -1, c: -1 }, { r: -1, c: 1 },
+        { r: 1, c: -1 }, { r: 1, c: 1 }
+      ];
+      diagDirs.forEach(d => {
+        const nr = r + d.r;
+        const nc = c + d.c;
+        if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+          const targetKey = `${nr},${nc}`;
+          const targetPiece = boardState[targetKey];
+          if (targetPiece && targetPiece.player !== piece.player) {
+            validCaptures.push({ r: nr, c: nc });
+          }
+        }
+      });
+    }
+
+    function executeMove(fromR, fromC, toR, toC, isCapture) {
+      const activePlayer = activeMatchPlayers[currentPlayerIndex];
+      const activeKey = `${fromR},${fromC}`;
+      const targetKey = `${toR},${toC}`;
+      const movingPiece = boardState[activeKey];
+
+      if (isCapture) {
+        const victim = boardState[targetKey];
+        losses[victim.player]++;
+      }
+
+      boardState[targetKey] = movingPiece;
+      delete boardState[activeKey];
+
+      if (activePlayer === humanPlayer) {
+        playerMovesCount++;
+        document.getElementById('moveCounter').textContent = playerMovesCount;
+      }
+
+      // Sieg durch Erreichen des Büros
+      if (toR === TARGET.r && toC === TARGET.c && movingPiece.type === 'boss') {
+        renderBoard();
+        endGame(activePlayer, 'office');
+        return;
+      }
+
+      // Ausgeschiedene Teams vom Brett entfernen
+      activeMatchPlayers.forEach(p => {
+        if (p !== activePlayer && isBossDefeated(p)) {
+          for (let key in boardState) {
+            if (boardState[key].player === p) {
+              delete boardState[key];
+            }
+          }
+        }
+      });
+
+      // Eigener Chef geschlagen -> Niederlage
+      if (isBossDefeated(humanPlayer)) {
+        renderBoard();
+        endGame('lost', 'defeated');
+        return;
+      }
+
+      // Letzter verbliebener Chef gewinnt sofort
+      const remainingBosses = activeMatchPlayers.filter(p => !isBossDefeated(p));
+      if (remainingBosses.length === 1) {
+        renderBoard();
+        endGame(remainingBosses[0], 'last_standing');
+        return;
+      }
+
+      selectedCell = null;
+      validMoves = [];
+      validCaptures = [];
+
+      nextPlayer();
+      renderBoard();
+      checkAITurn();
+    }
+
+    function nextPlayer() {
+      let attempts = 0;
+      do {
+        currentPlayerIndex = (currentPlayerIndex + 1) % activeMatchPlayers.length;
+        attempts++;
+      } while (isBossDefeated(activeMatchPlayers[currentPlayerIndex]) && attempts < activeMatchPlayers.length);
+      updateTurnIndicator();
+    }
+
+    function updateTurnIndicator() {
+      const activePlayer = activeMatchPlayers[currentPlayerIndex];
+      const indicator = document.getElementById('turnDisplay');
+      indicator.className = `turn-indicator turn-${activePlayer}`;
+      if (activePlayer === humanPlayer) {
+        indicator.textContent = 'Du bist am Zug!';
+      } else {
+        indicator.textContent = `Spieler ${GERMAN_NAMES[activePlayer]} (KI) ist am Zug`;
+      }
+    }
+
+    function isBossDefeated(player) {
+      return !Object.values(boardState).some(p => p.player === player && p.type === 'boss');
+    }
+
+    function collectPossibleMoves(player) {
+      const allPieces = [];
+      let humanBossLoc = null;
+      let possibleMoves = [];
+
+      for (let key in boardState) {
+        const [r, c] = key.split(',').map(Number);
+        const piece = boardState[key];
+        if (piece.player === player) {
+          allPieces.push({ r, c, info: piece });
+        }
+        if (piece.player === humanPlayer && piece.type === 'boss') {
+          humanBossLoc = { r, c };
+        }
+      }
+
+      allPieces.forEach(p => {
+        calculateMoves(p.r, p.c, p.info);
+        validMoves.forEach(m => {
+          possibleMoves.push({ from: p, to: m, isCapture: false });
+        });
+        validCaptures.forEach(cMove => {
+          possibleMoves.push({ from: p, to: cMove, isCapture: true });
+        });
+      });
+
+      return { allPieces, humanBossLoc, possibleMoves };
+    }
+
+    function scoreMoveBase(move) {
+      let score = 0;
+      if (move.isCapture) {
+        const victim = boardState[`${move.to.r},${move.to.c}`];
+        score += victim.type === 'boss' ? 5000 : 500;
+      }
+
+      const currentDist = Math.abs(move.from.r - TARGET.r) + Math.abs(move.from.c - TARGET.c);
+      const nextDist = Math.abs(move.to.r - TARGET.r) + Math.abs(move.to.c - TARGET.c);
+      const progress = currentDist - nextDist;
+
+      if (move.from.info.type === 'boss') {
+        score += progress * 150;
+        if (nextDist === 1) score += 1000;
+        if (nextDist === 0) score += 10000;
+      } else {
+        score += progress * 40;
+      }
+      return score;
+    }
+
+    function scoreMoveDifficulty(move, allPieces, humanBossLoc) {
+      let score = 0;
+      if (aiDifficulty === 'hard') {
+        const diagDirs = [
+          { r: -1, c: -1 }, { r: -1, c: 1 },
+          { r: 1, c: -1 }, { r: 1, c: 1 }
+        ];
+        diagDirs.forEach(d => {
+          const targetR = move.to.r + d.r;
+          const targetC = move.to.c + d.c;
+          if (targetR >= 0 && targetR < BOARD_SIZE && targetC >= 0 && targetC < BOARD_SIZE) {
+            const enemyKey = `${targetR},${targetC}`;
+            if (boardState[enemyKey] && boardState[enemyKey].player === humanPlayer) {
+              score += boardState[enemyKey].type === 'boss' ? 1500 : 300;
+            }
+          }
+        });
+
+        if (humanBossLoc) {
+          const distBefore = Math.abs(move.from.r - humanBossLoc.r) + Math.abs(move.from.c - humanBossLoc.c);
+          const distAfter = Math.abs(move.to.r - humanBossLoc.r) + Math.abs(move.to.c - humanBossLoc.c);
+          if (move.from.info.type === 'soldier' && distAfter < distBefore) {
+            score += (12 - distAfter) * 50;
+          }
+          const humanBossDistToTarget = Math.abs(humanBossLoc.r - TARGET.r) + Math.abs(humanBossLoc.c - TARGET.c);
+          const aiSoldierDistToTarget = Math.abs(move.to.r - TARGET.r) + Math.abs(move.to.c - TARGET.c);
+          if (move.from.info.type === 'soldier' && aiSoldierDistToTarget < humanBossDistToTarget) {
+            score += 200;
+          }
+        }
+
+        if (move.from.info.type === 'soldier') {
+          const ownBoss = allPieces.find(ap => ap.info.type === 'boss');
+          if (ownBoss) {
+            const distToOwnBoss = Math.abs(move.to.r - ownBoss.r) + Math.abs(move.to.c - ownBoss.c);
+            if (distToOwnBoss <= 2) score += 120;
+          }
+        }
+        score += Math.random() * 5;
+      } else if (aiDifficulty === 'medium') {
+        score += Math.random() * 40;
+      } else {
+        score += Math.random() * 250;
+      }
+      return score;
+    }
+
+    function makeAIMove(player) {
+      if (!gameActive) return;
+      const { allPieces, humanBossLoc, possibleMoves } = collectPossibleMoves(player);
+      if (possibleMoves.length === 0) {
+        nextPlayer();
+        renderBoard();
+        checkAITurn();
+        return;
+      }
+
+      possibleMoves.forEach(move => {
+        move.score = scoreMoveBase(move) + scoreMoveDifficulty(move, allPieces, humanBossLoc);
+      });
+
+      possibleMoves.sort((a, b) => b.score - a.score);
+      const selectedMove = possibleMoves[0];
+      executeMove(selectedMove.from.r, selectedMove.from.c, selectedMove.to.r, selectedMove.to.c, selectedMove.isCapture);
+    }
+
+    function checkAITurn() {
+      if (!gameActive) return;
+      const activePlayer = activeMatchPlayers[currentPlayerIndex];
+      if (activePlayer === humanPlayer) return;
+      setTimeout(() => makeAIMove(activePlayer), 800);
+    }
+
+    function endGame(winner, reason) {
+      gameActive = false;
+      clearInterval(timerInterval);
+
+      const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+      const activeLosses = losses[humanPlayer];
+      const finalScore = winner === humanPlayer
+        ? Math.max(0, 10000 - (elapsedSeconds * 5) - (playerMovesCount * 50) - (activeLosses * 1000))
+        : 0;
+
+      const winOverlay = document.getElementById('win-overlay');
+      const winTitle = document.getElementById('win-title');
+      const winMessage = document.getElementById('win-message');
+
+      const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(elapsedSeconds % 60).padStart(2, '0');
+      const timeStr = `${mins}:${secs}`;
+
+      document.getElementById('stat-score').textContent = winner === humanPlayer ? `${finalScore.toLocaleString()} pts` : '0 pts';
+      document.getElementById('stat-time').textContent = timeStr;
+      document.getElementById('stat-moves').textContent = playerMovesCount;
+
+      if (winner === humanPlayer) {
+        winTitle.innerHTML = '🏆 SIEG! 🏆';
+        winTitle.style.color = '#f1c40f';
+        if (reason === 'last_standing') {
+          winMessage.innerHTML = '<strong>Hervorragend!</strong> Alle gegnerischen Hauptbewerber wurden ausgeschaltet – du bist als einziger Chef übrig und übernimmst den Amtsleiterposten!';
+        } else {
+          winMessage.innerHTML = '<strong>Hervorragend!</strong> Du hast alle Mitbewerber erfolgreich hinter dir gelassen, das Büro besetzt und bist der neue Amtsleiter!';
+        }
+        saveHighscore(winner, finalScore, elapsedSeconds, playerMovesCount);
+        startConfetti();
+      } else {
+        document.body.classList.add('game-lost-body');
+        winTitle.innerHTML = '❌ AUSGESCHIEDEN ❌';
+        winTitle.style.color = '#ffcccc';
+        if (winner === 'lost') {
+          winMessage.innerHTML = 'Dein Chef wurde eiskalt diagonal geschlagen. Das Bewerbungsverfahren ist für dich beendet!';
+        } else {
+          winMessage.innerHTML = `Spieler ${GERMAN_NAMES[winner]} hat das Büro zuerst erreicht! Das Bewerbungsverfahren ist beendet.`;
+        }
+      }
+
+      winOverlay.classList.add('active');
+    }
+
+    function saveHighscore(winner, score, time, moves) {
+      let highscores = JSON.parse(localStorage.getItem('amtsleiter_highscores') || '[]');
+      highscores.push({ color: GERMAN_NAMES[humanPlayer], score, time, moves });
+      highscores.sort((a, b) => b.score - a.score);
+      highscores = highscores.slice(0, 5);
+      localStorage.setItem('amtsleiter_highscores', JSON.stringify(highscores));
+      displayHighscores();
+    }
+
+    function displayHighscores() {
+      const highscores = JSON.parse(localStorage.getItem('amtsleiter_highscores') || '[]');
+      const tbody = document.getElementById('highscoreBody');
+      tbody.innerHTML = '';
+
+      if (highscores.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #95a5a6;">Noch keine Einträge</td></tr>';
+        return;
+      }
+
+      highscores.forEach((hs, index) => {
+        const mins = String(Math.floor(hs.time / 60)).padStart(2, '0');
+        const secs = String(hs.time % 60).padStart(2, '0');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${index + 1}</td><td>${hs.color}</td><td>${hs.score.toLocaleString()}</td><td>${mins}:${secs}</td><td>${hs.moves}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function startConfetti() {
+      confettiActive = true;
+      confettiCanvas = document.getElementById('confetti-canvas');
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      confettiCtx = confettiCanvas.getContext('2d');
+      confettiParticles = [];
+
+      for (let i = 0; i < 150; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+          r: Math.random() * 6 + 4,
+          dx: Math.random() * 2 - 1,
+          dy: Math.random() * 3 + 2,
+          color: ['#f1c40f', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6'][Math.floor(Math.random() * 5)]
+        });
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+
+    function updateConfetti() {
+      if (!confettiActive) return;
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.y > confettiCanvas.height) p.y = -10;
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.beginPath();
+        confettiCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        confettiCtx.fill();
+      });
+      requestAnimationFrame(updateConfetti);
+    }
+
+    function stopConfetti() {
+      confettiActive = false;
+      if (confettiCtx && confettiCanvas) {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    function closeWinOverlay() {
+      resetToSetup();
+    }
+
+    window.onload = () => {
+      initBoardElement();
+      displayHighscores();
+    };
+  </script>
+</body>
+</html>
